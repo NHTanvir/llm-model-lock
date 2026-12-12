@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llm-model-lock"
+version = "0.1.0"
+description = "llm-model-lock is a Python CLI that locks OpenAI, Anthropic and Gemini model IDs and fails CI before a model retires."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+keywords = ["llm", "openai", "anthropic", "gemini", "model-deprecation", "lockfile", "ci"]
+
+[project.scripts]
+llm-model-lock = "llm_model_lock.cli:main"
+
+[project.urls]
+Repository = "https://github.com/NHTanvir/llm-model-lock"
