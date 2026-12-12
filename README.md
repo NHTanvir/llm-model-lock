@@ -18,6 +18,35 @@ pip install git+https://github.com/NHTanvir/llm-model-lock
 
 Python 3.11+, no dependencies.
 
+## Use it
+
+```bash
+llm-model-lock scan              # list the model IDs in your code
+llm-model-lock lock              # look up new IDs and write llm.lock
+llm-model-lock check             # compare code, lockfile and today's date
+llm-model-lock check --online    # also ask the providers again
+llm-model-lock lock --update     # accept what the providers say now
+```
+
+`lock` and `check --online` need a key for each provider you use: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, and `GEMINI_API_KEY` or `GOOGLE_API_KEY`. They only read model information, so they use no tokens. Plain `check` needs no key and no network.
+
+| `check` result | Level |
+|---|---|
+| model ID is not in the lockfile | error |
+| model retires within 30 days, or already did (`--fail-within`) | error |
+| model retires within 90 days (`--warn-within`) | warning |
+| ID now points to another model (`--online`) | error |
+| provider no longer serves the model (`--online`) | error |
+| locked model is no longer used | warning |
+
+Use `--exclude 'tests/*'` to skip files and `--ignore o3` to skip a model ID. Exit codes: `0` ok, `1` problems, `2` bad input, `3` a provider could not be asked.
+
+## Limits
+
+- It finds IDs written as quoted text. IDs built at run time are missed.
+- Gemini does not publish retirement dates in its API, so for Gemini it only notices a changed version or a missing model.
+- The tests use sample answers written from the providers' docs, not live calls.
+
 ## License
 
 MIT
