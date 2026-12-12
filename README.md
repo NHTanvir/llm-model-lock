@@ -41,6 +41,30 @@ llm-model-lock lock --update     # accept what the providers say now
 
 Use `--exclude 'tests/*'` to skip files and `--ignore o3` to skip a model ID. Exit codes: `0` ok, `1` problems, `2` bad input, `3` a provider could not be asked.
 
+## GitHub Actions
+
+Check every pull request without keys, and ask the providers once a week:
+
+```yaml
+on:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install git+https://github.com/NHTanvir/llm-model-lock@62637e96bb14094f17b7c7e514882dd7b244a207
+      - if: github.event_name == 'pull_request'
+        run: llm-model-lock check --format github
+      - if: github.event_name == 'schedule'
+        run: llm-model-lock check --online --format github
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+```
+
 ## Limits
 
 - It finds IDs written as quoted text. IDs built at run time are missed.
